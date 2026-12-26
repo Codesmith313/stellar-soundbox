@@ -28,6 +28,7 @@ function show(payment) {
 function stop() {
   stream?.close();
   stream = null;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
   $('start').textContent = 'Start listening';
   $('status').textContent = 'Stopped';
 }
