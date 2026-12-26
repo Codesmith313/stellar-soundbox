@@ -1,5 +1,9 @@
 # Stellar Soundbox
 
+**Live demo:** https://just-busayo.github.io/stellar-soundbox/
+
+Tested with a real payment on Stellar testnet.
+
 A payment soundbox for traders, built on Stellar. Open it on a phone, enter your public
 address, and it reads each incoming payment aloud. Sellers hear the money arrive instead
 of trusting a screenshot.
