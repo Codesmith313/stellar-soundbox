@@ -1,0 +1,82 @@
+// Pure Stellar helpers. No DOM, no dependencies.
+export const NETWORKS = {
+  testnet: {
+    horizon: 'https://horizon-testnet.stellar.org',
+    usdcIssuer: 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5',
+  },
+  public: {
+    horizon: 'https://horizon.stellar.org',
+    usdcIssuer: 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN',
+  },
+};
+
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+function crc16(bytes) {
+  let crc = 0;
+  for (const b of bytes) {
+    crc ^= b << 8;
+    for (let i = 0; i < 8; i++) crc = (crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1) & 0xffff;
+  }
+  return crc;
+}
+
+/** True for a well-formed G... public key with a correct checksum. */
+export function isValidAccount(address) {
+  if (typeof address !== 'string' || !/^G[A-Z2-7]{55}$/.test(address)) return false;
+  let bits = 0, value = 0;
+  const out = [];
+  for (const ch of address) {
+    value = ((value << 5) | B32.indexOf(ch)) & 0xffff;
+    bits += 5;
+    if (bits >= 8) {
+      bits -= 8;
+      out.push((value >> bits) & 0xff);
+    }
+  }
+  const expected = out[33] | (out[34] << 8);
+  return crc16(out.slice(0, 33)) === expected;
+}
+
+/** Amount string (up to 7 decimals) to BigInt stroops, avoiding float errors. */
+export function toStroops(amount) {
+  const m = /^(\d+)(?:\.(\d{1,7}))?$/.exec(String(amount).trim());
+  if (!m) throw new Error(`Invalid amount: ${amount}`);
+  return BigInt(m[1]) * 10_000_000n + BigInt((m[2] ?? '').padEnd(7, '0'));
+}
+
+export function formatAmount(amount) {
+  const [whole, frac = ''] = String(amount).split('.');
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const trimmed = frac.replace(/0+$/, '');
+  return trimmed ? `${grouped}.${trimmed}` : grouped;
+}
+
+/**
+ * Turn a Horizon payment record into an incoming payment, or null.
+ * Only XLM and Circle USDC count as genuine; any other asset is flagged.
+ */
+export function parsePayment(record, account, network = 'testnet') {
+  if (record.transaction_successful === false) return null;
+  let amount, from, code, issuer;
+
+  if (record.type === 'create_account') {
+    if (record.account !== account) return null;
+    amount = record.starting_balance;
+    from = record.funder;
+    code = 'XLM';
+  } else if (/^(payment|path_payment_strict_(send|receive))$/.test(record.type)) {
+    if (record.to !== account || record.from === account) return null;
+    amount = record.amount;
+    from = record.from;
+    code = record.asset_type === 'native' ? 'XLM' : record.asset_code;
+    issuer = record.asset_type === 'native' ? undefined : record.asset_issuer;
+  } else {
+    return null;
+  }
+
+  const trusted =
+    issuer === undefined || (code === 'USDC' && issuer === NETWORKS[network].usdcIssuer);
+
+  return { id: record.id, amount, from, code, issuer, trusted, at: record.created_at };
+}

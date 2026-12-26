@@ -1,0 +1,11 @@
+{
+  "name": "stellar-soundbox",
+  "version": "0.1.0",
+  "description": "Hear Stellar payments as they land",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8000"
+  }
+}

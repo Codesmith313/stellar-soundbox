@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stellar Soundbox</title>
+<style>
+  body { font: 16px system-ui, sans-serif; max-width: 32rem; margin: 2rem auto; padding: 0 1rem; }
+  label { display: block; margin: .75rem 0; }
+  input, select, button { font: inherit; width: 100%; box-sizing: border-box; padding: .6rem; }
+  li { padding: .6rem; margin: .5rem 0; list-style: none; border-left: .4rem solid #15803d; }
+  li.bad { border-color: #b91c1c; color: #b91c1c; font-weight: bold; }
+  ul { padding: 0; }
+</style>
+</head>
+<body>
+<h1>Stellar Soundbox</h1>
+<p>Hear payments as they land. No secret key needed.</p>
+<form id="form">
+  <label>Your public address <input id="account" placeholder="G..." autocomplete="off" required></label>
+  <label>Network
+    <select id="network"><option value="testnet">Testnet (practice)</option><option value="public">Mainnet (real money)</option></select>
+  </label>
+  <label>Voice language <select id="lang"></select></label>
+  <label>Ignore payments below <input id="minimum" inputmode="decimal" value="0.1"></label>
+  <button id="start">Start listening</button>
+</form>
+<p id="status" role="status">Stopped</p>
+<ul id="payments" aria-live="polite"></ul>
+<script type="module" src="./src/app.js"></script>
+</body>
+</html>
