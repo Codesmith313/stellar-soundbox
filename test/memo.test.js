@@ -29,3 +29,16 @@ test('gives null when there is no memo', async () => {
   assert.equal(await fetchMemo(HASH, 'testnet', reply({ memo_type: 'none' })), null);
   assert.equal(await fetchMemo(HASH, 'testnet', reply({ memo_type: 'text', memo: '' })), null);
 });
+
+test('gives null instead of throwing when the fetch fails', async () => {
+  const offline = async () => { throw new TypeError('Failed to fetch'); };
+  const badJson = async () => ({ ok: true, json: async () => { throw new SyntaxError('bad'); } });
+  assert.equal(await fetchMemo(HASH, 'testnet', offline), null);
+  assert.equal(await fetchMemo(HASH, 'testnet', badJson), null);
+  assert.equal(await fetchMemo(HASH, 'testnet', reply({ status: 429 }, false)), null);
+});
+
+test('does not send a request without a hash', async () => {
+  const fetcher = () => assert.fail('should not fetch');
+  assert.equal(await fetchMemo(undefined, 'testnet', fetcher), null);
+});
