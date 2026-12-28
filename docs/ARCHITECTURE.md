@@ -2,7 +2,7 @@
 
 The app is a static page. The browser talks directly to Horizon, Stellar's public API.
 
-    Horizon stream -> parsePayment -> minimum filter -> list + speech
+    Horizon stream -> parsePayments -> minimum filter -> list + speech
 
 | File | What it does |
 |---|---|
@@ -15,7 +15,8 @@ The app is a static page. The browser talks directly to Horizon, Stellar's publi
 ## Payment flow
 1. `app.js` checks the address, including its checksum.
 2. It opens an `EventSource` on `/accounts/{address}/payments?cursor=now`.
-3. `parsePayment` keeps incoming `payment`, path payment and `create_account` records.
+3. `parsePayments` keeps incoming `payment`, path payment and `create_account` records, plus
+   what the account gained from each contract call (`asset_balance_changes`).
 4. Records already seen, or below the minimum, are skipped.
 5. The payment is listed and spoken.
 

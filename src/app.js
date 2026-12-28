@@ -1,4 +1,4 @@
-import { NETWORKS, isValidAccount, parsePayment, toStroops, formatAmount } from './stellar.js';
+import { NETWORKS, isValidAccount, parsePayments, toStroops, formatAmount } from './stellar.js';
 import { PHRASES, announcement } from './announce.js';
 
 const $ = (id) => document.getElementById(id);
@@ -62,12 +62,13 @@ $('form').addEventListener('submit', (event) => {
   stream.onopen = () => ($('status').textContent = `Listening on ${network}`);
   stream.onerror = () => ($('status').textContent = 'Connection lost. Retrying…');
   stream.onmessage = (message) => {
-    const payment = parsePayment(JSON.parse(message.data), account, network);
-    if (!payment || seen.has(payment.id)) return;
-    seen.add(payment.id);
-    // The minimum hides spam dust.
-    if (toStroops(payment.amount) < minimum) return;
-    show(payment);
-    speak(announcement(payment, $('lang').value));
+    for (const payment of parsePayments(JSON.parse(message.data), account, network)) {
+      if (seen.has(payment.id)) continue;
+      seen.add(payment.id);
+      // The minimum hides spam dust.
+      if (toStroops(payment.amount) < minimum) continue;
+      show(payment);
+      speak(announcement(payment, $('lang').value));
+    }
   };
 });
