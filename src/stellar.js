@@ -4,11 +4,13 @@
 export const NETWORKS = {
   testnet: {
     horizon: 'https://horizon-testnet.stellar.org',
+    explorer: 'https://stellar.expert/explorer/testnet',
     usdcIssuer: 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5',
     eurcIssuer: 'GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO',
   },
   public: {
     horizon: 'https://horizon.stellar.org',
+    explorer: 'https://stellar.expert/explorer/public',
     usdcIssuer: 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN',
     eurcIssuer: 'GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2',
   },
@@ -138,4 +140,10 @@ export function parsePayments(record, account, network = 'testnet') {
       ),
     )
     .filter(Boolean);
+}
+
+/** Stellar Expert page for a transaction, or null if the hash is missing or malformed. */
+export function explorerUrl(hash, network) {
+  if (!/^[0-9a-f]{64}$/.test(hash ?? '')) return null;
+  return `${NETWORKS[network].explorer}/tx/${hash}`;
 }
