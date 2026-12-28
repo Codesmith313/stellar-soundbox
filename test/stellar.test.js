@@ -34,6 +34,29 @@ test('flags fake USDC and other tokens', () => {
   assert.match(announcement(payment), /Do not release goods/);
 });
 
+test('accepts genuine EURC on both networks', () => {
+  for (const network of ['testnet', 'public']) {
+    const eurc = { ...base, asset_type: 'credit_alphanum4', asset_code: 'EURC', asset_issuer: NETWORKS[network].eurcIssuer };
+    const payment = parsePayment(eurc, ME, network);
+    assert.equal(isValidAccount(payment.issuer), true);
+    assert.equal(payment.trusted, true);
+    assert.equal(announcement(payment), 'Payment received. 1,500.5 E U R C.');
+  }
+});
+
+test('flags fake EURC', () => {
+  const { testnet } = NETWORKS;
+  const eurc = { ...base, asset_type: 'credit_alphanum4', asset_code: 'EURC' };
+  // Unrelated issuer, Circle's issuer for the other network, and Circle's USDC issuer.
+  for (const asset_issuer of [SENDER, NETWORKS.public.eurcIssuer, testnet.usdcIssuer]) {
+    const payment = parsePayment({ ...eurc, asset_issuer }, ME);
+    assert.equal(payment.trusted, false);
+    assert.match(announcement(payment), /Do not release goods/);
+  }
+  const wrongCode = { ...eurc, asset_code: 'USDC', asset_issuer: testnet.eurcIssuer };
+  assert.equal(parsePayment(wrongCode, ME).trusted, false);
+});
+
 test('flags a token that calls itself XLM', () => {
   const fake = { ...base, asset_type: 'credit_alphanum4', asset_code: 'XLM', asset_issuer: SENDER };
   assert.equal(parsePayment(fake, ME).trusted, false);
