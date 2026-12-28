@@ -27,7 +27,6 @@ Needs Node 22+ (tests) and Python 3 (local server).
 ## Limits
 - This is early software. Confirm large payments in your own wallet too.
 - Keep the page open and the screen on.
-- Payments made through smart contracts are not detected yet.
 
 ## License
 MIT

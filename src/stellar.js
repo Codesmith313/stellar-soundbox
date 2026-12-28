@@ -45,6 +45,10 @@ export function toStroops(amount) {
   return BigInt(m[1]) * 10_000_000n + BigInt((m[2] ?? '').padEnd(7, '0'));
 }
 
+function fromStroops(stroops) {
+  return `${stroops / 10_000_000n}.${String(stroops % 10_000_000n).padStart(7, '0')}`;
+}
+
 export function formatAmount(amount) {
   const [whole, frac = ''] = String(amount).split('.');
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -79,4 +83,52 @@ export function parsePayment(record, account, network = 'testnet') {
     issuer === undefined || (code === 'USDC' && issuer === NETWORKS[network].usdcIssuer);
 
   return { id: record.id, amount, from, code, issuer, trusted, at: record.created_at };
+}
+
+/**
+ * Every incoming payment in a Horizon record. A contract call can move several
+ * assets, or the same asset back and forth, so changes are netted per asset and
+ * only what the account gained is returned.
+ */
+export function parsePayments(record, account, network = 'testnet') {
+  if (record.type !== 'invoke_host_function') {
+    const payment = parsePayment(record, account, network);
+    return payment ? [payment] : [];
+  }
+
+  const gains = new Map();
+  for (const change of record.asset_balance_changes ?? []) {
+    const incoming = change.to === account;
+    const outgoing = change.from === account;
+    if (incoming === outgoing) continue;
+    const key = `${change.asset_code ?? 'native'}:${change.asset_issuer ?? ''}`;
+    const gain = gains.get(key) ?? { change, from: undefined, stroops: 0n };
+    gain.stroops += incoming ? toStroops(change.amount) : -toStroops(change.amount);
+    // A mint has no sender, so name the issuer.
+    if (incoming) gain.from ??= change.from ?? change.asset_issuer;
+    gains.set(key, gain);
+  }
+
+  return [...gains]
+    .filter(([, gain]) => gain.stroops > 0n)
+    .map(([key, { change, from, stroops }]) =>
+      // Reuse parsePayment so contract transfers get the same issuer check.
+      parsePayment(
+        {
+          id: `${record.id}:${key}`,
+          type: 'payment',
+          transaction_successful: record.transaction_successful,
+          created_at: record.created_at,
+          to: account,
+          from,
+          amount: fromStroops(stroops),
+          asset_type: change.asset_type,
+          asset_code: change.asset_code,
+          asset_issuer: change.asset_issuer,
+        },
+        account,
+        network,
+      ),
+    )
+    .filter(Boolean);
 }

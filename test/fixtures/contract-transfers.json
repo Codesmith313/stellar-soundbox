@@ -1,0 +1,99 @@
+{
+  "usdcSplit": {
+    "id": "27863909570588673",
+    "paging_token": "27863909570588673",
+    "transaction_successful": true,
+    "source_account": "GCVURQW3HLINVRVO7BIASELLK4SLDSJRCPYJLA2SFVZFUBZBGVRERJFO",
+    "type": "invoke_host_function",
+    "type_i": 24,
+    "created_at": "2026-12-28T12:38:41Z",
+    "transaction_hash": "e7dd86b77035584457fb07cbbedfb7fc36eaf06afe8ef92ba983f2590cb3213b",
+    "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+    "address": "",
+    "salt": "",
+    "asset_balance_changes": [
+      {
+        "asset_type": "credit_alphanum4",
+        "asset_code": "USDC",
+        "asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "type": "transfer",
+        "from": "GD6CJUF4ZB7JNB5XDR4M3FECEIQJO2ZHPZD667275ZQRI5BMVHZIKPHY",
+        "to": "GCC6CGGAKP4PYWMS3CH6LJ5T7XIK7F2K4HH4RFO5T57YRTA23EXURQ7N",
+        "amount": "9.7500000"
+      },
+      {
+        "asset_type": "credit_alphanum4",
+        "asset_code": "USDC",
+        "asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "type": "transfer",
+        "from": "GD6CJUF4ZB7JNB5XDR4M3FECEIQJO2ZHPZD667275ZQRI5BMVHZIKPHY",
+        "to": "GAJBW7VBU4OFZPYYWHZDGC62OOBAGZQL4RRCKZC3EXKVBYJ6JC5VJD7Q",
+        "amount": "0.2500000"
+      }
+    ]
+  },
+  "swap": {
+    "id": "27863909570617345",
+    "paging_token": "27863909570617345",
+    "transaction_successful": true,
+    "source_account": "GDBXA45UBW2O3UH2RJOCOBXRGEMIP5745RQRINZZ2WHKECHHKKUWDOBH",
+    "type": "invoke_host_function",
+    "type_i": 24,
+    "created_at": "2026-12-28T12:38:41Z",
+    "transaction_hash": "bed9707a427d586e1ff1d95b9c6e178648c995f289e3d4e437b13bbb94c3c75e",
+    "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+    "address": "",
+    "salt": "",
+    "asset_balance_changes": [
+      {
+        "asset_type": "native",
+        "type": "transfer",
+        "from": "CAYPAQDKNWMHRATKU5DQ327VDHVRSIVK7UGVWT2A5SUZCUFTLUHXH2JA",
+        "to": "GDBXA45UBW2O3UH2RJOCOBXRGEMIP5745RQRINZZ2WHKECHHKKUWDOBH",
+        "amount": "9.9950000"
+      },
+      {
+        "asset_type": "credit_alphanum4",
+        "asset_code": "USDC",
+        "asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "type": "transfer",
+        "from": "GDBXA45UBW2O3UH2RJOCOBXRGEMIP5745RQRINZZ2WHKECHHKKUWDOBH",
+        "to": "CAYPAQDKNWMHRATKU5DQ327VDHVRSIVK7UGVWT2A5SUZCUFTLUHXH2JA",
+        "amount": "1.1034000"
+      },
+      {
+        "asset_type": "credit_alphanum4",
+        "asset_code": "USDC",
+        "asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "type": "transfer",
+        "from": "CAYPAQDKNWMHRATKU5DQ327VDHVRSIVK7UGVWT2A5SUZCUFTLUHXH2JA",
+        "to": "GDBXA45UBW2O3UH2RJOCOBXRGEMIP5745RQRINZZ2WHKECHHKKUWDOBH",
+        "amount": "0.0017000"
+      }
+    ]
+  },
+  "unknownToken": {
+    "id": "27863909570572289",
+    "paging_token": "27863909570572289",
+    "transaction_successful": true,
+    "source_account": "GBNYJRSOEFPVDNOKINPHAANGL6WTYEHKWVC75SBDTFEKDVWWUAYP3EUL",
+    "type": "invoke_host_function",
+    "type_i": 24,
+    "created_at": "2026-12-28T12:38:41Z",
+    "transaction_hash": "21a47fa37b3d88a3249bd929dd1171ffbeedf7890ccf61353ae205611479069c",
+    "function": "HostFunctionTypeHostFunctionTypeInvokeContract",
+    "address": "",
+    "salt": "",
+    "asset_balance_changes": [
+      {
+        "asset_type": "credit_alphanum12",
+        "asset_code": "TBILLX",
+        "asset_issuer": "GAQA36KTJGDV2OA7XXIL7JFDULIBYYMWGVAGD4PATZLAUXCON3JM4M3J",
+        "type": "transfer",
+        "from": "CDSZK7WPR2KRA7AS6JPMQCSUOUHUXF77YOLEW64TUKQWWMQAXMUPVFRE",
+        "to": "GBNYJRSOEFPVDNOKINPHAANGL6WTYEHKWVC75SBDTFEKDVWWUAYP3EUL",
+        "amount": "8.7898810"
+      }
+    ]
+  }
+}
