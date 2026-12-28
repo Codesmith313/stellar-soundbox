@@ -1,12 +1,16 @@
 // Pure Stellar helpers. No DOM, no dependencies.
+// Issuers are from Circle's docs: https://developers.circle.com/stablecoins/usdc-contract-addresses
+// and https://developers.circle.com/stablecoins/eurc-contract-addresses
 export const NETWORKS = {
   testnet: {
     horizon: 'https://horizon-testnet.stellar.org',
     usdcIssuer: 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5',
+    eurcIssuer: 'GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO',
   },
   public: {
     horizon: 'https://horizon.stellar.org',
     usdcIssuer: 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN',
+    eurcIssuer: 'GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2',
   },
 };
 
@@ -54,7 +58,7 @@ export function formatAmount(amount) {
 
 /**
  * Turn a Horizon payment record into an incoming payment, or null.
- * Only XLM and Circle USDC count as genuine; any other asset is flagged.
+ * Only XLM and Circle's USDC and EURC count as genuine; any other asset is flagged.
  */
 export function parsePayment(record, account, network = 'testnet') {
   if (record.transaction_successful === false) return null;
@@ -76,7 +80,9 @@ export function parsePayment(record, account, network = 'testnet') {
   }
 
   const trusted =
-    issuer === undefined || (code === 'USDC' && issuer === NETWORKS[network].usdcIssuer);
+    issuer === undefined ||
+    (code === 'USDC' && issuer === NETWORKS[network].usdcIssuer) ||
+    (code === 'EURC' && issuer === NETWORKS[network].eurcIssuer);
 
   return { id: record.id, amount, from, code, issuer, trusted, at: record.created_at };
 }

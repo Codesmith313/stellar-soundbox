@@ -1,6 +1,6 @@
 import { formatAmount } from './stellar.js';
 
-const NAMES = { XLM: 'lumens', USDC: 'U S D C' };
+const NAMES = { XLM: 'lumens', USDC: 'U S D C', EURC: 'E U R C' };
 
 export const PHRASES = {
   en: {

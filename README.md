@@ -8,7 +8,7 @@ A payment soundbox for traders, built on Stellar. Open it on a phone, enter your
 address, and it reads each incoming payment aloud. Sellers hear the money arrive instead
 of trusting a screenshot.
 
-- Reads XLM and Circle USDC
+- Reads XLM and Circle's USDC and EURC
 - Warns about other tokens, including fake "USDC"
 - English and Naija Pidgin
 - No backend, no secret key, no build step

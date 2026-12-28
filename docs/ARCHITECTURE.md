@@ -20,7 +20,7 @@ The app is a static page. The browser talks directly to Horizon, Stellar's publi
 5. The payment is listed and spoken.
 
 ## Which tokens are trusted
-Only XLM and USDC from Circle's issuer account for the selected network. A token's name
+Only XLM, and USDC and EURC from Circle's issuer accounts for the selected network. A token's name
 alone proves nothing, because anyone can issue a token called "USDC" or "XLM".
 
 ## Rules for changes
