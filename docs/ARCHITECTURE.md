@@ -14,7 +14,7 @@ The app is a static page. The browser talks directly to Horizon, Stellar's publi
 | `test/stellar.test.js` | Tests for `stellar.js` and `announce.js` |
 
 ## Payment flow
-1. `app.js` checks the address, including its checksum.
+1. `app.js` checks the address, including its checksum, and checks Horizon (`/accounts/{address}`) to confirm the account is funded.
 2. It opens an `EventSource` on `/accounts/{address}/payments?cursor=now`.
 3. `parsePayments` keeps incoming `payment`, path payment and `create_account` records, plus
    what the account gained from each contract call (`asset_balance_changes`).
