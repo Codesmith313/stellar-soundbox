@@ -50,6 +50,14 @@ function stop() {
   $('status').textContent = 'Stopped';
 }
 
+// Rows added before midnight need the date once the day changes.
+setInterval(() => {
+  for (const time of document.querySelectorAll('#payments time')) {
+    const text = formatWhen(time.dateTime);
+    if (time.textContent !== text) time.textContent = text;
+  }
+}, 60_000);
+
 // Clear a pasted secret key straight away, without waiting for Start.
 $('account').addEventListener('input', () => clearSecretKey($('account'), $('status')));
 
