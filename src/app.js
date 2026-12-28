@@ -1,6 +1,7 @@
 import { NETWORKS, isValidAccount, parsePayments, toStroops, formatAmount } from './stellar.js';
 import { PHRASES, announcement } from './announce.js';
 import { clearSecretKey, explainAddress } from './address.js';
+import { isReleased, toggleReleased } from './released.js';
 
 const $ = (id) => document.getElementById(id);
 const seen = new Set();
@@ -23,6 +24,17 @@ function show(payment) {
     `${formatAmount(payment.amount)} ${asset} from ` +
     `${payment.from.slice(0, 4)}…${payment.from.slice(-4)} at ` +
     new Date(payment.at).toLocaleTimeString();
+  if (payment.trusted && payment.id) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const updateLabel = (done) => {
+      btn.textContent = done ? 'Goods released' : 'Mark released';
+      btn.setAttribute('aria-pressed', String(done));
+    };
+    updateLabel(isReleased(payment.id));
+    btn.addEventListener('click', () => updateLabel(toggleReleased(payment.id)));
+    item.append(' ', btn);
+  }
   $('payments').prepend(item);
 }
 
