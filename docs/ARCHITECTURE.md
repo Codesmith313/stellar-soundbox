@@ -11,7 +11,9 @@ The app is a static page. The browser talks directly to Horizon, Stellar's publi
 | `src/stellar.js` | Address check, exact amounts, reading payment records |
 | `src/address.js` | Explains address mistakes and clears pasted secret keys |
 | `src/announce.js` | Spoken phrases for each language |
+| `src/settings.js` | Saves and restores settings safely in `localStorage` |
 | `test/stellar.test.js` | Tests for `stellar.js` and `announce.js` |
+| `test/settings.test.js` | Tests for `settings.js` |
 
 ## Payment flow
 1. `app.js` checks the address, including its checksum.
