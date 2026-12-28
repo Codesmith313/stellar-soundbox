@@ -2,12 +2,21 @@
 
 The app is a static page. The browser talks directly to Horizon, Stellar's public API.
 
-    Horizon stream -> parsePayments -> minimum filter -> list + speech
+## Parts
+```mermaid
+flowchart TD
+    H[(Horizon)] -->|payment stream| APP[src/app.js]
+    UI[index.html] <--> APP
+    APP --> ADDR["src/address.js: address help"]
+    APP --> ST["src/stellar.js: read payments"]
+    APP --> AN["src/announce.js: phrases"]
+    APP --> V[Browser speech]
+```
 
 | File | What it does |
 |---|---|
 | `index.html` | Page, form and styles |
-| `src/app.js` | Form handling, the live stream, the payment list and speech |
+| `src/app.js` | Form handling, live stream, payment list and speech |
 | `src/stellar.js` | Address check, exact amounts, reading payment records |
 | `src/address.js` | Explains address mistakes and clears pasted secret keys |
 | `src/announce.js` | Spoken phrases for each language |
@@ -24,6 +33,35 @@ The app is a static page. The browser talks directly to Horizon, Stellar's publi
 ## Which tokens are trusted
 Only XLM, and USDC and EURC from Circle's issuer accounts for the selected network. A token's name
 alone proves nothing, because anyone can issue a token called "USDC" or "XLM".
+| `test/` | Automated tests |
+
+## A payment, step by step
+```mermaid
+sequenceDiagram
+    participant T as Trader
+    participant A as Soundbox
+    participant H as Horizon
+    T->>A: Enter address and press Start
+    A->>H: Open payment stream
+    H-->>A: New record
+    A->>A: Keep incoming payments, check the token
+    A-->>T: Show and speak it
+```
+
+## What gets announced
+```mermaid
+flowchart TD
+    R[Record from Horizon] --> I{Incoming to you?}
+    I -->|No| X[Ignore]
+    I -->|Yes| D{Seen already or below minimum?}
+    D -->|Yes| X
+    D -->|No| K{Trusted token?}
+    K -->|Yes| P[Say the amount]
+    K -->|No| W[Say a warning]
+```
+
+Trusted means XLM, or USDC or EURC from Circle's issuer account for the selected network.
+A token's name alone proves nothing, because anyone can issue a token with that name.
 
 ## Rules for changes
 - Compare amounts with `toStroops`, never with floating point numbers.
