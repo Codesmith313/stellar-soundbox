@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { NETWORKS, isValidAccount, toStroops, formatAmount, parsePayment } from '../src/stellar.js';
+import { NETWORKS, isValidAccount, checkAccount, toStroops, formatAmount, parsePayment } from '../src/stellar.js';
 import { announcement } from '../src/announce.js';
 
 const ME = NETWORKS.testnet.usdcIssuer;
@@ -77,4 +77,45 @@ test('ignores outgoing, failed, self and unrelated records', () => {
 
 test('announces in Pidgin', () => {
   assert.equal(announcement(parsePayment(base, ME), 'pcm'), 'Money don enter. 1,500.5 lumens.');
+});
+
+test('checks whether a valid account is funded on Horizon', async () => {
+  const seenUrls = [];
+  const funded = await checkAccount(ME, 'public', {
+    fetch: async (url) => {
+      seenUrls.push(url);
+      return { ok: true, status: 200 };
+    },
+  });
+  assert.deepEqual(funded, { status: 'funded' });
+  assert.equal(seenUrls[0], `${NETWORKS.public.horizon}/accounts/${ME}`);
+
+  const unfunded = await checkAccount(ME, 'testnet', {
+    fetch: async () => ({ ok: false, status: 404 }),
+  });
+  assert.deepEqual(unfunded, { status: 'unfunded' });
+
+  const serverError = await checkAccount(ME, 'testnet', {
+    fetch: async () => ({ ok: false, status: 503 }),
+  });
+  assert.deepEqual(serverError, { status: 'error', code: 503 });
+
+  const netError = await checkAccount(ME, 'testnet', {
+    fetch: async () => {
+      throw new TypeError('Failed to fetch');
+    },
+  });
+  assert.equal(netError.status, 'error');
+
+  const aborted = await checkAccount(ME, 'testnet', {
+    fetch: async () => {
+      const err = new Error('Aborted');
+      err.name = 'AbortError';
+      throw err;
+    },
+  });
+  assert.deepEqual(aborted, { status: 'aborted' });
+
+  await assert.rejects(() => checkAccount('bad', 'testnet', { fetch: async () => ({ ok: true }) }));
+  await assert.rejects(() => checkAccount(ME, 'futurenet', { fetch: async () => ({ ok: true }) }));
 });
