@@ -88,7 +88,7 @@ export function parsePayment(record, account, network = 'testnet') {
     (code === 'USDC' && issuer === NETWORKS[network].usdcIssuer) ||
     (code === 'EURC' && issuer === NETWORKS[network].eurcIssuer);
 
-  return { id: record.id, amount, from, code, issuer, trusted, at: record.created_at };
+  return { id: record.id, amount, from, code, issuer, trusted, at: record.created_at, hash: record.transaction_hash };
 }
 
 /**
@@ -125,6 +125,7 @@ export function parsePayments(record, account, network = 'testnet') {
           type: 'payment',
           transaction_successful: record.transaction_successful,
           created_at: record.created_at,
+          transaction_hash: record.transaction_hash,
           to: account,
           from,
           amount: fromStroops(stroops),
