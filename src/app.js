@@ -1,4 +1,4 @@
-import { NETWORKS, isValidAccount, parsePayments, toStroops, formatAmount } from './stellar.js';
+import { NETWORKS, isValidAccount, parsePayments, toStroops, formatAmount, explorerUrl } from './stellar.js';
 import { PHRASES, announcement } from './announce.js';
 import { clearSecretKey, explainAddress } from './address.js';
 import { isReleased, toggleReleased } from './released.js';
@@ -16,7 +16,7 @@ function speak(text) {
   speechSynthesis.speak(new SpeechSynthesisUtterance(text));
 }
 
-function show(payment) {
+function show(payment, network) {
   const item = document.createElement('li');
   item.className = payment.trusted ? 'ok' : 'bad';
   const asset = payment.trusted ? payment.code : `${payment.code} (UNKNOWN TOKEN)`;
@@ -34,6 +34,16 @@ function show(payment) {
     updateLabel(isReleased(payment.id));
     btn.addEventListener('click', () => updateLabel(toggleReleased(payment.id)));
     item.append(' ', btn);
+  }
+  const url = explorerUrl(payment.hash, network);
+  if (url) {
+    const link = document.createElement('a');
+    link.href = url;
+    // A new tab, so this page keeps listening.
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'View on Stellar Expert';
+    item.append(' ', link);
   }
   $('payments').prepend(item);
 }
@@ -84,7 +94,7 @@ $('form').addEventListener('submit', (event) => {
       seen.add(payment.id);
       // The minimum hides spam dust.
       if (toStroops(payment.amount) < minimum) continue;
-      show(payment);
+      show(payment, network);
       speak(announcement(payment, $('lang').value));
     }
   };
