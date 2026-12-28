@@ -9,6 +9,7 @@ The app is a static page. The browser talks directly to Horizon, Stellar's publi
 | `index.html` | Page, form and styles |
 | `src/app.js` | Form handling, the live stream, the payment list and speech |
 | `src/stellar.js` | Address check, exact amounts, reading payment records |
+| `src/address.js` | Explains address mistakes and clears pasted secret keys |
 | `src/announce.js` | Spoken phrases for each language |
 | `test/stellar.test.js` | Tests for `stellar.js` and `announce.js` |
 
