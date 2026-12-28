@@ -1,5 +1,6 @@
 import { NETWORKS, isValidAccount, parsePayment, toStroops, formatAmount } from './stellar.js';
 import { PHRASES, announcement } from './announce.js';
+import { clearSecretKey, explainAddress } from './address.js';
 
 const $ = (id) => document.getElementById(id);
 const seen = new Set();
@@ -33,14 +34,18 @@ function stop() {
   $('status').textContent = 'Stopped';
 }
 
+// Clear a pasted secret key straight away, without waiting for Start.
+$('account').addEventListener('input', () => clearSecretKey($('account'), $('status')));
+
 $('form').addEventListener('submit', (event) => {
   event.preventDefault();
   if (stream) return stop();
 
+  if (clearSecretKey($('account'), $('status'))) return;
   const account = $('account').value.trim();
   const network = $('network').value;
   if (!isValidAccount(account)) {
-    $('status').textContent = 'That is not a valid Stellar address (starts with G).';
+    $('status').textContent = explainAddress(account);
     return;
   }
   let minimum;
