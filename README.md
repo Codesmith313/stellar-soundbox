@@ -36,6 +36,7 @@ flowchart LR
 - Ignores payments below a minimum you choose
 - Clears a secret key if one is pasted by mistake
 - No backend and no build step
+- Mark a payment as "Goods released" so it is not honoured twice
 
 ## How to use it
 1. Open the [live demo](https://just-busayo.github.io/stellar-soundbox/).
