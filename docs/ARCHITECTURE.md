@@ -19,6 +19,7 @@ flowchart TD
 | `src/app.js` | Form handling, live stream, payment list and speech |
 | `src/stellar.js` | Address check, exact amounts, reading payment records |
 | `src/address.js` | Explains address mistakes and clears pasted secret keys |
+| `src/memo.js` | Fetches the memo from a payment's transaction |
 | `src/announce.js` | Spoken phrases for each language |
 | `src/when.js` | Payment time, with the date when it is not from today |
 | `test/stellar.test.js` | Tests for `stellar.js` and `announce.js` |
@@ -47,7 +48,12 @@ sequenceDiagram
     H-->>A: New record
     A->>A: Keep incoming payments, check the token
     A-->>T: Show and speak it
+    A->>H: Ask for the memo
+    H-->>A: Memo, if there is one
+    A-->>T: Add the memo to the row
 ```
+
+The memo never delays the alert. If it cannot be fetched, the row stays as it is.
 
 ## What gets announced
 ```mermaid

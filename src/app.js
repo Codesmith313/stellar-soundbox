@@ -4,6 +4,7 @@ import { formatWhen } from './when.js';
 import { clearSecretKey, explainAddress, explainUnfunded } from './address.js';
 import { clearSecretKey, explainAddress } from './address.js';
 import { isReleased, toggleReleased } from './released.js';
+import { fetchMemo } from './memo.js';
 
 const $ = (id) => document.getElementById(id);
 const seen = new Set();
@@ -44,6 +45,18 @@ function show(payment) {
   $('payments').prepend(item);
 }
 
+async function showMemo(item, payment, network) {
+  const memo = await fetchMemo(payment.hash, network);
+  if (memo === null) return;
+  const row = document.createElement('div');
+  // The sender writes the memo, so keep it as text and isolate its direction.
+  const text = document.createElement('bdi');
+  text.textContent = memo;
+  row.append('Memo: ', text);
+  item.append(row);
+}
+
+function stop() {
 function resetListening() {
   controller?.abort();
   controller = null;
@@ -125,6 +138,8 @@ $('form').addEventListener('submit', async (event) => {
       if (toStroops(payment.amount) < minimum) continue;
       show(payment);
       speak(announcement(payment, $('lang').value));
+      // Not awaited: the alert never waits for the memo.
+      showMemo($('payments').firstElementChild, payment, network);
     }
   };
 });
