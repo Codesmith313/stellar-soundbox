@@ -33,6 +33,8 @@ flowchart LR
 - Includes transfers made through smart contracts
 - Warns about other tokens, including fake "USDC"
 - English and Naija Pidgin
+- Shows a banner naming the selected network, so practice money is not mistaken for real money
+- Shows whether it is listening, retrying or stopped, and says so aloud if the connection drops or returns
 - Ignores payments below a minimum you choose
 - Clears a secret key if one is pasted by mistake
 - No backend and no build step
