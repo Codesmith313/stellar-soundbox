@@ -1,11 +1,16 @@
 import { NETWORKS, isValidAccount, parsePayments, toStroops, formatAmount, explorerUrl } from './stellar.js';
+import { NETWORKS, isValidAccount, checkAccount, parsePayments, toStroops, formatAmount } from './stellar.js';
 import { PHRASES, announcement } from './announce.js';
+import { formatWhen } from './when.js';
+import { clearSecretKey, explainAddress, explainUnfunded } from './address.js';
 import { clearSecretKey, explainAddress } from './address.js';
 import { isReleased, toggleReleased } from './released.js';
+import { fetchMemo } from './memo.js';
 
 const $ = (id) => document.getElementById(id);
 const seen = new Set();
 let stream = null;
+let controller = null;
 
 for (const [value, { label }] of Object.entries(PHRASES)) {
   $('lang').add(new Option(label, value));
@@ -22,8 +27,11 @@ function show(payment, network) {
   const asset = payment.trusted ? payment.code : `${payment.code} (UNKNOWN TOKEN)`;
   item.textContent =
     `${formatAmount(payment.amount)} ${asset} from ` +
-    `${payment.from.slice(0, 4)}…${payment.from.slice(-4)} at ` +
-    new Date(payment.at).toLocaleTimeString();
+    `${payment.from.slice(0, 4)}…${payment.from.slice(-4)} at `;
+  const time = document.createElement('time');
+  time.dateTime = payment.at;
+  time.textContent = formatWhen(payment.at);
+  item.append(time);
   if (payment.trusted && payment.id) {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -48,20 +56,46 @@ function show(payment, network) {
   $('payments').prepend(item);
 }
 
+async function showMemo(item, payment, network) {
+  const memo = await fetchMemo(payment.hash, network);
+  if (memo === null) return;
+  const row = document.createElement('div');
+  // The sender writes the memo, so keep it as text and isolate its direction.
+  const text = document.createElement('bdi');
+  text.textContent = memo;
+  row.append('Memo: ', text);
+  item.append(row);
+}
+
 function stop() {
+function resetListening() {
+  controller?.abort();
+  controller = null;
   stream?.close();
   stream = null;
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   $('start').textContent = 'Start listening';
+}
+
+function stop() {
+  resetListening();
   $('status').textContent = 'Stopped';
 }
+
+// Rows added before midnight need the date once the day changes.
+setInterval(() => {
+  for (const time of document.querySelectorAll('#payments time')) {
+    const text = formatWhen(time.dateTime);
+    if (time.textContent !== text) time.textContent = text;
+  }
+}, 60_000);
 
 // Clear a pasted secret key straight away, without waiting for Start.
 $('account').addEventListener('input', () => clearSecretKey($('account'), $('status')));
 
-$('form').addEventListener('submit', (event) => {
+$('form').addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (stream) return stop();
+  if (stream || controller) return stop();
 
   if (clearSecretKey($('account'), $('status'))) return;
   const account = $('account').value.trim();
@@ -80,8 +114,27 @@ $('form').addEventListener('submit', (event) => {
 
   // Browsers only allow speech after a tap, so speak once here.
   speak('Soundbox ready');
-  $('status').textContent = 'Connecting…';
+  $('status').textContent = 'Checking account…';
   $('start').textContent = 'Stop';
+
+  const currentController = new AbortController();
+  controller = currentController;
+  const result = await checkAccount(account, network, { signal: currentController.signal });
+  if (controller !== currentController || result.status === 'aborted') return;
+  controller = null;
+
+  if (result.status === 'unfunded') {
+    resetListening();
+    $('status').textContent = explainUnfunded(network);
+    return;
+  }
+  if (result.status !== 'funded') {
+    resetListening();
+    $('status').textContent = 'Could not check account on Horizon. Check your connection and try again.';
+    return;
+  }
+
+  $('status').textContent = 'Connecting…';
 
   stream = new EventSource(
     `${NETWORKS[network].horizon}/accounts/${account}/payments?cursor=now`,
@@ -96,6 +149,8 @@ $('form').addEventListener('submit', (event) => {
       if (toStroops(payment.amount) < minimum) continue;
       show(payment, network);
       speak(announcement(payment, $('lang').value));
+      // Not awaited: the alert never waits for the memo.
+      showMemo($('payments').firstElementChild, payment, network);
     }
   };
 });

@@ -44,6 +44,27 @@ export function isValidAccount(address) {
   return crc16(out.slice(0, 33)) === expected;
 }
 
+/** Check Horizon to see whether a valid account is funded on the selected network. */
+export async function checkAccount(
+  account,
+  network = 'testnet',
+  { fetch: fetchFn = globalThis.fetch, signal } = {},
+) {
+  if (!isValidAccount(account)) throw new Error('Invalid account address');
+  const net = NETWORKS[network];
+  if (!net) throw new Error(`Unknown network: ${network}`);
+
+  try {
+    const res = await fetchFn(`${net.horizon}/accounts/${account}`, { signal });
+    if (res.ok) return { status: 'funded' };
+    if (res.status === 404) return { status: 'unfunded' };
+    return { status: 'error', code: res.status };
+  } catch (error) {
+    if (error?.name === 'AbortError') return { status: 'aborted' };
+    return { status: 'error', error };
+  }
+}
+
 /** Amount string (up to 7 decimals) to BigInt stroops, avoiding float errors. */
 export function toStroops(amount) {
   const m = /^(\d+)(?:\.(\d{1,7}))?$/.exec(String(amount).trim());
