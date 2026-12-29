@@ -21,10 +21,14 @@ flowchart TD
 | `src/address.js` | Explains address mistakes and clears pasted secret keys |
 | `src/memo.js` | Fetches the memo from a payment's transaction |
 | `src/announce.js` | Spoken phrases for each language |
+| `src/connection.js` | Decides when a dropped connection is shown and spoken |
+| `src/network.js` | Banner text for the selected network |
 | `src/settings.js` | Saves and restores settings safely in `localStorage` |
 | `src/when.js` | Payment time, with the date when it is not from today |
 | `test/stellar.test.js` | Tests for `stellar.js` and `announce.js` |
 | `test/settings.test.js` | Tests for `settings.js` |
+| `test/connection.test.js` | Tests for `connection.js` and the connection phrases |
+| `test/network.test.js` | Tests for `network.js` |
 
 ## Payment flow
 1. `app.js` checks the address, including its checksum, and checks Horizon (`/accounts/{address}`) to confirm the account is funded.
@@ -33,6 +37,13 @@ flowchart TD
    what the account gained from each contract call (`asset_balance_changes`).
 4. Records already seen, or below the minimum, are skipped.
 5. The payment is listed and spoken.
+
+## When the connection drops
+Horizon closes every stream after about a minute and the browser reconnects at once, so a drop
+is only shown if it lasts 2 seconds and only spoken if it lasts 5. It is spoken once, however
+many retries fail, and once more when the stream is back. The browser stops retrying after an
+HTTP error such as 503, so `app.js` then reopens the stream itself, from the last record it
+received.
 
 ## Which tokens are trusted
 Only XLM, and USDC and EURC from Circle's issuer accounts for the selected network. A token's name
@@ -78,5 +89,6 @@ A token's name alone proves nothing, because anyone can issue a token with that 
 - Keep `stellar.js` free of page code so it can be tested.
 
 ## Adding a language
-Add an entry to `PHRASES` in `src/announce.js` with `label`, `paid` and `warn`, then add a
-test. It appears in the language menu automatically. Have a fluent speaker check it.
+Add an entry to `PHRASES` in `src/announce.js` with `label`, `paid`, `warn`, `lost` and
+`restored`, then add a test. Without `lost` and `restored`, those alerts are in English. It
+appears in the language menu automatically. Have a fluent speaker check it.

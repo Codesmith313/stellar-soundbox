@@ -18,11 +18,11 @@ flowchart LR
 - [x] Smart contract transfers
 - [x] Help with address mistakes
 - [x] Dark mode
+- [x] Clear connection state and spoken disconnect alert
 - [x] Mark goods as released 
 
 ## Next: easier at the counter
 - [ ] Test voice button, mute and speech rate
-- [ ] Clear connection state and spoken disconnect alert
 - [ ] Remember settings
 - [ ] QR code payment requests
 - [ ] Installable app that keeps the screen awake

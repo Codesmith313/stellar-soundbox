@@ -1,5 +1,7 @@
 import { NETWORKS, isValidAccount, checkAccount, parsePayments, toStroops, formatAmount, explorerUrl, buildPayUri } from './stellar.js';
-import { PHRASES, announcement } from './announce.js';
+import { PHRASES, announcement, connectionAnnouncement } from './announce.js';
+import { DROP_NOTICE_DELAY, DROP_ALERT_DELAY, createDropWatcher } from './connection.js';
+import { networkName, networkNotice } from './network.js';
 import { formatWhen } from './when.js';
 import { clearSecretKey, explainAddress, explainUnfunded } from './address.js';
 import { loadSettings, saveSettings } from './settings.js';
@@ -9,8 +11,21 @@ import { encodeQr, renderQrSvg } from './qr.js';
 
 const $ = (id) => document.getElementById(id);
 const seen = new Set();
+const REOPEN_DELAY = 5_000;
 let stream = null;
 let controller = null;
+let reopenTimer = null;
+let listeningOn = null;
+
+const dropNotice = createDropWatcher({
+  delay: DROP_NOTICE_DELAY,
+  onDrop: () => setStatus('retrying', 'Connection lost. Retrying…'),
+});
+const dropAlert = createDropWatcher({
+  delay: DROP_ALERT_DELAY,
+  onDrop: () => speak(connectionAnnouncement('lost', $('lang').value)),
+  onRecover: () => speak(connectionAnnouncement('restored', $('lang').value)),
+});
 
 for (const [value, { label }] of Object.entries(PHRASES)) {
   $('lang').add(new Option(label, value));
@@ -21,6 +36,7 @@ if (saved.account) $('account').value = saved.account;
 if (saved.network) $('network').value = saved.network;
 if (saved.lang) $('lang').value = saved.lang;
 if (saved.minimum !== undefined) $('minimum').value = saved.minimum;
+showNetwork();
 
 function saveCurrentSettings() {
   saveSettings({
@@ -29,6 +45,19 @@ function saveCurrentSettings() {
     lang: $('lang').value,
     minimum: $('minimum').value.trim(),
   });
+}
+
+/** `state` picks the colour and shape: stopped, connecting, listening or retrying. */
+function setStatus(state, text) {
+  $('status').dataset.state = state;
+  // Screen readers may repeat text that is set again on every retry.
+  if ($('status').textContent !== text) $('status').textContent = text;
+}
+
+function showNetwork() {
+  const network = $('network').value;
+  $('network-banner').dataset.network = network;
+  $('network-banner').textContent = networkNotice(network, listeningOn);
 }
 
 function speak(text) {
@@ -87,13 +116,18 @@ function resetListening() {
   controller = null;
   stream?.close();
   stream = null;
+  clearTimeout(reopenTimer);
+  dropNotice.reset();
+  dropAlert.reset();
+  listeningOn = null;
+  showNetwork();
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   $('start').textContent = 'Start listening';
 }
 
 function stop() {
   resetListening();
-  $('status').textContent = 'Stopped';
+  setStatus('stopped', 'Stopped');
 }
 
 // Rows added before midnight need the date once the day changes.
@@ -119,6 +153,7 @@ for (const id of ['network', 'lang', 'minimum']) {
 
 $('network').addEventListener('change', () => {
   $('qr-box').hidden = true;
+  showNetwork();
 });
 
 $('qr-form').addEventListener('submit', (event) => {
@@ -149,6 +184,40 @@ $('qr-form').addEventListener('submit', (event) => {
   $('qr-box').hidden = false;
 });
 
+function openStream(account, network, minimum, cursor = 'now') {
+  const source = new EventSource(
+    `${NETWORKS[network].horizon}/accounts/${account}/payments?cursor=${encodeURIComponent(cursor)}`,
+  );
+  stream = source;
+  let lastCursor = cursor;
+  source.onopen = () => {
+    setStatus('listening', `Listening on ${networkName(network)}`);
+    dropNotice.connected();
+    dropAlert.connected();
+  };
+  source.onerror = () => {
+    dropNotice.lost();
+    dropAlert.lost();
+    // The browser retries network errors itself but gives up on an HTTP error, so reopen then.
+    if (source.readyState === EventSource.CLOSED) {
+      reopenTimer = setTimeout(openStream, REOPEN_DELAY, account, network, minimum, lastCursor);
+    }
+  };
+  source.onmessage = (message) => {
+    lastCursor = message.lastEventId || lastCursor;
+    for (const payment of parsePayments(JSON.parse(message.data), account, network)) {
+      if (seen.has(payment.id)) continue;
+      seen.add(payment.id);
+      // The minimum hides spam dust.
+      if (toStroops(payment.amount) < minimum) continue;
+      show(payment, network);
+      speak(announcement(payment, $('lang').value));
+      // Not awaited: the alert never waits for the memo.
+      showMemo($('payments').firstElementChild, payment, network);
+    }
+  };
+}
+
 $('form').addEventListener('submit', async (event) => {
   event.preventDefault();
   if (stream || controller) return stop();
@@ -171,8 +240,10 @@ $('form').addEventListener('submit', async (event) => {
 
   // Browsers only allow speech after a tap, so speak once here.
   speak('Soundbox ready');
-  $('status').textContent = 'Checking account…';
+  setStatus('connecting', 'Checking account…');
   $('start').textContent = 'Stop';
+  listeningOn = network;
+  showNetwork();
 
   const currentController = new AbortController();
   controller = currentController;
@@ -182,32 +253,15 @@ $('form').addEventListener('submit', async (event) => {
 
   if (result.status === 'unfunded') {
     resetListening();
-    $('status').textContent = explainUnfunded(network);
+    setStatus('stopped', explainUnfunded(network));
     return;
   }
   if (result.status !== 'funded') {
     resetListening();
-    $('status').textContent = 'Could not check account on Horizon. Check your connection and try again.';
+    setStatus('stopped', 'Could not check account on Horizon. Check your connection and try again.');
     return;
   }
 
-  $('status').textContent = 'Connecting…';
-
-  stream = new EventSource(
-    `${NETWORKS[network].horizon}/accounts/${account}/payments?cursor=now`,
-  );
-  stream.onopen = () => ($('status').textContent = `Listening on ${network}`);
-  stream.onerror = () => ($('status').textContent = 'Connection lost. Retrying…');
-  stream.onmessage = (message) => {
-    for (const payment of parsePayments(JSON.parse(message.data), account, network)) {
-      if (seen.has(payment.id)) continue;
-      seen.add(payment.id);
-      // The minimum hides spam dust.
-      if (toStroops(payment.amount) < minimum) continue;
-      show(payment, network);
-      speak(announcement(payment, $('lang').value));
-      // Not awaited: the alert never waits for the memo.
-      showMemo($('payments').firstElementChild, payment, network);
-    }
-  };
+  setStatus('connecting', 'Connecting…');
+  openStream(account, network, minimum);
 });

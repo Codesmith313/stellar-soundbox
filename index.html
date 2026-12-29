@@ -50,6 +50,63 @@
       padding: 0;
     }
 
+    #network-banner {
+      padding: .75rem;
+      border: .15rem dashed currentColor;
+      border-radius: .4rem;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    #network-banner[data-network="public"] {
+      background: #fde047;
+      border: .15rem solid #a16207;
+      color: #1c1917;
+    }
+
+    #network-banner[data-network="public"]::before {
+      content: "⚠ ";
+    }
+
+    /* Each state has its own shape and border as well as its own colour. */
+    #status {
+      --state: #6b7280;
+      display: flex;
+      gap: .6rem;
+      padding: .6rem;
+      border: .15rem solid var(--state);
+      border-radius: .4rem;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    #status::before {
+      content: "■";
+      color: var(--state);
+    }
+
+    #status[data-state="connecting"]::before {
+      content: "○";
+    }
+
+    #status[data-state="listening"] {
+      --state: #15803d;
+      border-left-width: .6rem;
+    }
+
+    #status[data-state="listening"]::before {
+      content: "●";
+    }
+
+    #status[data-state="retrying"] {
+      --state: #b45309;
+      border-style: dashed;
+    }
+
+    #status[data-state="retrying"]::before {
+      content: "▲";
+    }
+
     #request {
       margin-top: 1.5rem;
       padding-top: 1rem;
@@ -75,6 +132,18 @@
         color: #f3f4f6;
       }
 
+      #status {
+        --state: #9ca3af;
+      }
+
+      #status[data-state="listening"] {
+        --state: #22c55e;
+      }
+
+      #status[data-state="retrying"] {
+        --state: #fbbf24;
+      }
+
       li {
         border-color: #22c55e;
       }
@@ -90,6 +159,7 @@
 <body>
   <h1>Stellar Soundbox</h1>
   <p>Hear payments as they land. No secret key needed.</p>
+  <p id="network-banner" aria-live="polite" data-network="testnet">Testnet: practice money only. Do not release goods.</p>
   <form id="form">
     <label>Your public address <input id="account" placeholder="G..." autocomplete="off" required></label>
     <label>Network
@@ -102,7 +172,7 @@
     <label>Ignore payments below <input id="minimum" inputmode="decimal" value="0.1"></label>
     <button id="start" formnovalidate>Start listening</button>
   </form>
-  <p id="status" role="status">Stopped</p>
+  <p id="status" role="status" data-state="stopped">Stopped</p>
   <section id="request" aria-labelledby="request-heading">
     <h2 id="request-heading">Request payment</h2>
     <form id="qr-form">
