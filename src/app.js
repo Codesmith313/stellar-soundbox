@@ -1,12 +1,11 @@
-import { NETWORKS, isValidAccount, parsePayments, toStroops, formatAmount, explorerUrl } from './stellar.js';
-import { NETWORKS, isValidAccount, checkAccount, parsePayments, toStroops, formatAmount } from './stellar.js';
+import { NETWORKS, isValidAccount, checkAccount, parsePayments, toStroops, formatAmount, explorerUrl, buildPayUri } from './stellar.js';
 import { PHRASES, announcement } from './announce.js';
 import { formatWhen } from './when.js';
 import { clearSecretKey, explainAddress, explainUnfunded } from './address.js';
-import { clearSecretKey, explainAddress } from './address.js';
 import { loadSettings, saveSettings } from './settings.js';
 import { isReleased, toggleReleased } from './released.js';
 import { fetchMemo } from './memo.js';
+import { encodeQr, renderQrSvg } from './qr.js';
 
 const $ = (id) => document.getElementById(id);
 const seen = new Set();
@@ -83,7 +82,6 @@ async function showMemo(item, payment, network) {
   item.append(row);
 }
 
-function stop() {
 function resetListening() {
   controller?.abort();
   controller = null;
@@ -108,6 +106,7 @@ setInterval(() => {
 
 // Clear a pasted secret key straight away, without waiting for Start.
 $('account').addEventListener('input', () => {
+  $('qr-box').hidden = true;
   if (clearSecretKey($('account'), $('status'))) return;
   const account = $('account').value.trim();
   if (account === '' || isValidAccount(account)) saveCurrentSettings();
@@ -117,6 +116,38 @@ for (const id of ['network', 'lang', 'minimum']) {
   $(id).addEventListener('input', saveCurrentSettings);
   $(id).addEventListener('change', saveCurrentSettings);
 }
+
+$('network').addEventListener('change', () => {
+  $('qr-box').hidden = true;
+});
+
+$('qr-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  $('qr-box').hidden = true;
+  if (clearSecretKey($('account'), $('qr-status'))) return;
+
+  const destination = $('account').value.trim();
+  const network = $('network').value;
+  if (!isValidAccount(destination)) {
+    $('qr-status').textContent = explainAddress(destination);
+    return;
+  }
+
+  const amount = $('pay-amount').value.trim();
+  const asset = $('pay-asset').value;
+  let uri;
+  try {
+    uri = buildPayUri({ destination, amount, asset, network });
+  } catch {
+    $('qr-status').textContent = 'Enter an amount greater than 0.';
+    return;
+  }
+
+  renderQrSvg(encodeQr(uri), $('qr-code'));
+  $('qr-status').textContent = '';
+  $('qr-summary').textContent = `Requesting ${formatAmount(amount)} ${asset} on ${network}`;
+  $('qr-box').hidden = false;
+});
 
 $('form').addEventListener('submit', async (event) => {
   event.preventDefault();

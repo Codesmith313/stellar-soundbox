@@ -5,12 +5,14 @@ export const NETWORKS = {
   testnet: {
     horizon: 'https://horizon-testnet.stellar.org',
     explorer: 'https://stellar.expert/explorer/testnet',
+    passphrase: 'Test SDF Network ; September 2015',
     usdcIssuer: 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5',
     eurcIssuer: 'GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO',
   },
   public: {
     horizon: 'https://horizon.stellar.org',
     explorer: 'https://stellar.expert/explorer/public',
+    passphrase: 'Public Global Stellar Network ; September 2015',
     usdcIssuer: 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN',
     eurcIssuer: 'GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2',
   },
@@ -167,4 +169,36 @@ export function parsePayments(record, account, network = 'testnet') {
 export function explorerUrl(hash, network) {
   if (!/^[0-9a-f]{64}$/.test(hash ?? '')) return null;
   return `${NETWORKS[network].explorer}/tx/${hash}`;
+}
+
+/** Build a SEP-7 web+stellar:pay URI for a payment request. */
+export function buildPayUri({ destination, amount, asset = 'XLM', network = 'testnet' }) {
+  if (!isValidAccount(destination)) throw new Error('Invalid destination address');
+  const net = NETWORKS[network];
+  if (!net) throw new Error(`Unknown network: ${network}`);
+
+  const stroops = toStroops(amount);
+  if (stroops <= 0n) throw new Error('Amount must be greater than 0');
+  const normalizedAmount = fromStroops(stroops).replace(/\.?0+$/, '');
+
+  const params = [
+    ['destination', destination],
+    ['amount', normalizedAmount],
+  ];
+
+  const code = String(asset).toUpperCase();
+  if (code === 'USDC') {
+    params.push(['asset_code', 'USDC'], ['asset_issuer', net.usdcIssuer]);
+  } else if (code === 'EURC') {
+    params.push(['asset_code', 'EURC'], ['asset_issuer', net.eurcIssuer]);
+  } else if (code !== 'XLM') {
+    throw new Error(`Unsupported asset: ${asset}`);
+  }
+
+  params.push(['network_passphrase', net.passphrase]);
+
+  const query = params
+    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+    .join('&');
+  return `web+stellar:pay?${query}`;
 }

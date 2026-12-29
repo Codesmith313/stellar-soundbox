@@ -50,6 +50,25 @@
       padding: 0;
     }
 
+    #request {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid currentColor;
+    }
+
+    #qr-code {
+      display: block;
+      width: 100%;
+      max-width: 16rem;
+      height: auto;
+      margin: 1rem auto;
+    }
+
+    #qr-summary {
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
     @media (prefers-color-scheme: dark) {
       body {
         background: #121212;
@@ -84,6 +103,25 @@
     <button id="start" formnovalidate>Start listening</button>
   </form>
   <p id="status" role="status">Stopped</p>
+  <section id="request" aria-labelledby="request-heading">
+    <h2 id="request-heading">Request payment</h2>
+    <form id="qr-form">
+      <label>Amount <input id="pay-amount" inputmode="decimal" placeholder="10" autocomplete="off"></label>
+      <label>Asset
+        <select id="pay-asset">
+          <option value="XLM">XLM</option>
+          <option value="USDC">USDC</option>
+          <option value="EURC">EURC</option>
+        </select>
+      </label>
+      <button id="make-qr" type="submit">Show QR code</button>
+    </form>
+    <p id="qr-status" role="status"></p>
+    <div id="qr-box" hidden>
+      <svg id="qr-code" role="img" aria-label="Payment QR code"></svg>
+      <p id="qr-summary"></p>
+    </div>
+  </section>
   <ul id="payments" aria-live="polite" aria-relevant="additions"></ul>
   <script type="module" src="./src/app.js"></script>
 </body>
