@@ -21,8 +21,10 @@ flowchart TD
 | `src/address.js` | Explains address mistakes and clears pasted secret keys |
 | `src/memo.js` | Fetches the memo from a payment's transaction |
 | `src/announce.js` | Spoken phrases for each language |
+| `src/settings.js` | Saves and restores settings safely in `localStorage` |
 | `src/when.js` | Payment time, with the date when it is not from today |
 | `test/stellar.test.js` | Tests for `stellar.js` and `announce.js` |
+| `test/settings.test.js` | Tests for `settings.js` |
 
 ## Payment flow
 1. `app.js` checks the address, including its checksum, and checks Horizon (`/accounts/{address}`) to confirm the account is funded.

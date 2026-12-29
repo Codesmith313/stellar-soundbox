@@ -4,6 +4,7 @@ import { PHRASES, announcement } from './announce.js';
 import { formatWhen } from './when.js';
 import { clearSecretKey, explainAddress, explainUnfunded } from './address.js';
 import { clearSecretKey, explainAddress } from './address.js';
+import { loadSettings, saveSettings } from './settings.js';
 import { isReleased, toggleReleased } from './released.js';
 import { fetchMemo } from './memo.js';
 
@@ -14,6 +15,21 @@ let controller = null;
 
 for (const [value, { label }] of Object.entries(PHRASES)) {
   $('lang').add(new Option(label, value));
+}
+
+const saved = loadSettings();
+if (saved.account) $('account').value = saved.account;
+if (saved.network) $('network').value = saved.network;
+if (saved.lang) $('lang').value = saved.lang;
+if (saved.minimum !== undefined) $('minimum').value = saved.minimum;
+
+function saveCurrentSettings() {
+  saveSettings({
+    account: $('account').value.trim(),
+    network: $('network').value,
+    lang: $('lang').value,
+    minimum: $('minimum').value.trim(),
+  });
 }
 
 function speak(text) {
@@ -91,7 +107,16 @@ setInterval(() => {
 }, 60_000);
 
 // Clear a pasted secret key straight away, without waiting for Start.
-$('account').addEventListener('input', () => clearSecretKey($('account'), $('status')));
+$('account').addEventListener('input', () => {
+  if (clearSecretKey($('account'), $('status'))) return;
+  const account = $('account').value.trim();
+  if (account === '' || isValidAccount(account)) saveCurrentSettings();
+});
+
+for (const id of ['network', 'lang', 'minimum']) {
+  $(id).addEventListener('input', saveCurrentSettings);
+  $(id).addEventListener('change', saveCurrentSettings);
+}
 
 $('form').addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -111,6 +136,7 @@ $('form').addEventListener('submit', async (event) => {
     $('status').textContent = 'Minimum amount must be a number.';
     return;
   }
+  saveCurrentSettings();
 
   // Browsers only allow speech after a tap, so speak once here.
   speak('Soundbox ready');
