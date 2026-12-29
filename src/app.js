@@ -38,14 +38,39 @@ if (saved.lang) $('lang').value = saved.lang;
 if (saved.minimum !== undefined) $('minimum').value = saved.minimum;
 showNetwork();
 
+let theme = saved.theme;
+
+function activeTheme() {
+  if (theme === 'light' || theme === 'dark') return theme;
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function applyTheme() {
+  if (theme === 'light' || theme === 'dark') {
+    document.documentElement.dataset.theme = theme;
+  }
+  const dark = activeTheme() === 'dark';
+  $('theme').textContent = dark ? 'Light mode' : 'Dark mode';
+  $('theme').setAttribute('aria-pressed', String(dark));
+}
+
+applyTheme();
+
 function saveCurrentSettings() {
   saveSettings({
     account: $('account').value.trim(),
     network: $('network').value,
     lang: $('lang').value,
     minimum: $('minimum').value.trim(),
+    theme,
   });
 }
+
+$('theme').addEventListener('click', () => {
+  theme = activeTheme() === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  saveCurrentSettings();
+});
 
 /** `state` picks the colour and shape: stopped, connecting, listening or retrying. */
 function setStatus(state, text) {

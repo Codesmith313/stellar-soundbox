@@ -18,7 +18,7 @@ function memoryStorage() {
 test('saves and restores valid settings', () => {
   const storage = memoryStorage();
   const saved = saveSettings(
-    { account: ` ${VALID_ACCOUNT} `, network: 'public', lang: 'pcm', minimum: '2.5' },
+    { account: ` ${VALID_ACCOUNT} `, network: 'public', lang: 'pcm', minimum: '2.5', theme: 'dark' },
     storage,
   );
   assert.equal(saved, true);
@@ -27,7 +27,16 @@ test('saves and restores valid settings', () => {
     network: 'public',
     lang: 'pcm',
     minimum: '2.5',
+    theme: 'dark',
   });
+});
+
+test('saves light theme and ignores invalid theme values', () => {
+  const storage = memoryStorage();
+  saveSettings({ theme: 'light' }, storage);
+  assert.deepEqual(loadSettings(storage), { theme: 'light' });
+  assert.deepEqual(sanitizeSettings({ theme: 'sepia' }), {});
+  assert.deepEqual(sanitizeSettings({ theme: 123 }), {});
 });
 
 test('never stores secret keys or invalid settings', () => {

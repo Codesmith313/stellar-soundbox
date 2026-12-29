@@ -9,6 +9,47 @@
   <style>
     :root {
       color-scheme: light dark;
+      --bg: #ffffff;
+      --fg: #111827;
+      --ok: #15803d;
+      --bad: #b91c1c;
+      --state-idle: #6b7280;
+      --state-listening: #15803d;
+      --state-retrying: #b45309;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #121212;
+        --fg: #f3f4f6;
+        --ok: #22c55e;
+        --bad: #f87171;
+        --state-idle: #9ca3af;
+        --state-listening: #22c55e;
+        --state-retrying: #fbbf24;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #121212;
+      --fg: #f3f4f6;
+      --ok: #22c55e;
+      --bad: #f87171;
+      --state-idle: #9ca3af;
+      --state-listening: #22c55e;
+      --state-retrying: #fbbf24;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #ffffff;
+      --fg: #111827;
+      --ok: #15803d;
+      --bad: #b91c1c;
+      --state-idle: #6b7280;
+      --state-listening: #15803d;
+      --state-retrying: #b45309;
     }
 
     body {
@@ -16,6 +57,24 @@
       max-width: 32rem;
       margin: 2rem auto;
       padding: 0 1rem;
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+    }
+
+    .top h1 {
+      margin: 0;
+    }
+
+    #theme {
+      width: auto;
+      white-space: nowrap;
     }
 
     label {
@@ -37,12 +96,12 @@
       margin: .5rem 0;
       list-style: none;
       overflow-wrap: anywhere;
-      border-left: .4rem solid #15803d;
+      border-left: .4rem solid var(--ok);
     }
 
     li.bad {
-      border-color: #b91c1c;
-      color: #b91c1c;
+      border-color: var(--bad);
+      color: var(--bad);
       font-weight: bold;
     }
 
@@ -70,7 +129,7 @@
 
     /* Each state has its own shape and border as well as its own colour. */
     #status {
-      --state: #6b7280;
+      --state: var(--state-idle);
       display: flex;
       gap: .6rem;
       padding: .6rem;
@@ -90,7 +149,7 @@
     }
 
     #status[data-state="listening"] {
-      --state: #15803d;
+      --state: var(--state-listening);
       border-left-width: .6rem;
     }
 
@@ -99,7 +158,7 @@
     }
 
     #status[data-state="retrying"] {
-      --state: #b45309;
+      --state: var(--state-retrying);
       border-style: dashed;
     }
 
@@ -125,39 +184,14 @@
       text-align: center;
       overflow-wrap: anywhere;
     }
-
-    @media (prefers-color-scheme: dark) {
-      body {
-        background: #121212;
-        color: #f3f4f6;
-      }
-
-      #status {
-        --state: #9ca3af;
-      }
-
-      #status[data-state="listening"] {
-        --state: #22c55e;
-      }
-
-      #status[data-state="retrying"] {
-        --state: #fbbf24;
-      }
-
-      li {
-        border-color: #22c55e;
-      }
-
-      li.bad {
-        border-color: #f87171;
-        color: #f87171;
-      }
-    }
   </style>
 </head>
 
 <body>
-  <h1>Stellar Soundbox</h1>
+  <div class="top">
+    <h1>Stellar Soundbox</h1>
+    <button id="theme" type="button">Dark mode</button>
+  </div>
   <p>Hear payments as they land. No secret key needed.</p>
   <p id="network-banner" aria-live="polite" data-network="testnet">Testnet: practice money only. Do not release goods.</p>
   <form id="form">

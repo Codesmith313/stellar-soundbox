@@ -45,6 +45,10 @@ export function sanitizeSettings(raw) {
     }
   }
 
+  if (raw.theme === 'light' || raw.theme === 'dark') {
+    clean.theme = raw.theme;
+  }
+
   return clean;
 }
 
