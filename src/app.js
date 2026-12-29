@@ -1,12 +1,14 @@
-import { NETWORKS, isValidAccount, parsePayments, toStroops, formatAmount } from './stellar.js';
+import { NETWORKS, isValidAccount, checkAccount, parsePayments, toStroops, formatAmount } from './stellar.js';
 import { PHRASES, announcement } from './announce.js';
 import { formatWhen } from './when.js';
+import { clearSecretKey, explainAddress, explainUnfunded } from './address.js';
 import { clearSecretKey, explainAddress } from './address.js';
 import { isReleased, toggleReleased } from './released.js';
 
 const $ = (id) => document.getElementById(id);
 const seen = new Set();
 let stream = null;
+let controller = null;
 
 for (const [value, { label }] of Object.entries(PHRASES)) {
   $('lang').add(new Option(label, value));
@@ -42,11 +44,17 @@ function show(payment) {
   $('payments').prepend(item);
 }
 
-function stop() {
+function resetListening() {
+  controller?.abort();
+  controller = null;
   stream?.close();
   stream = null;
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   $('start').textContent = 'Start listening';
+}
+
+function stop() {
+  resetListening();
   $('status').textContent = 'Stopped';
 }
 
@@ -61,9 +69,9 @@ setInterval(() => {
 // Clear a pasted secret key straight away, without waiting for Start.
 $('account').addEventListener('input', () => clearSecretKey($('account'), $('status')));
 
-$('form').addEventListener('submit', (event) => {
+$('form').addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (stream) return stop();
+  if (stream || controller) return stop();
 
   if (clearSecretKey($('account'), $('status'))) return;
   const account = $('account').value.trim();
@@ -82,8 +90,27 @@ $('form').addEventListener('submit', (event) => {
 
   // Browsers only allow speech after a tap, so speak once here.
   speak('Soundbox ready');
-  $('status').textContent = 'Connecting…';
+  $('status').textContent = 'Checking account…';
   $('start').textContent = 'Stop';
+
+  const currentController = new AbortController();
+  controller = currentController;
+  const result = await checkAccount(account, network, { signal: currentController.signal });
+  if (controller !== currentController || result.status === 'aborted') return;
+  controller = null;
+
+  if (result.status === 'unfunded') {
+    resetListening();
+    $('status').textContent = explainUnfunded(network);
+    return;
+  }
+  if (result.status !== 'funded') {
+    resetListening();
+    $('status').textContent = 'Could not check account on Horizon. Check your connection and try again.';
+    return;
+  }
+
+  $('status').textContent = 'Connecting…';
 
   stream = new EventSource(
     `${NETWORKS[network].horizon}/accounts/${account}/payments?cursor=now`,

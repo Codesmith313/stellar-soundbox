@@ -18,6 +18,7 @@ flowchart LR
 - [x] Smart contract transfers
 - [x] Help with address mistakes
 - [x] Dark mode
+- [x] Mark goods as released 
 
 ## Next: easier at the counter
 - [ ] Test voice button, mute and speech rate
