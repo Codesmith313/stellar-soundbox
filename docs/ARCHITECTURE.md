@@ -20,6 +20,7 @@ flowchart TD
 | `src/stellar.js` | Address check, exact amounts, reading payment records |
 | `src/address.js` | Explains address mistakes and clears pasted secret keys |
 | `src/announce.js` | Spoken phrases for each language |
+| `src/when.js` | Payment time, with the date when it is not from today |
 | `test/stellar.test.js` | Tests for `stellar.js` and `announce.js` |
 
 ## Payment flow

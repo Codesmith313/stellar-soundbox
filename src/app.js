@@ -1,5 +1,6 @@
 import { NETWORKS, isValidAccount, checkAccount, parsePayments, toStroops, formatAmount } from './stellar.js';
 import { PHRASES, announcement } from './announce.js';
+import { formatWhen } from './when.js';
 import { clearSecretKey, explainAddress, explainUnfunded } from './address.js';
 import { clearSecretKey, explainAddress } from './address.js';
 import { isReleased, toggleReleased } from './released.js';
@@ -24,8 +25,11 @@ function show(payment) {
   const asset = payment.trusted ? payment.code : `${payment.code} (UNKNOWN TOKEN)`;
   item.textContent =
     `${formatAmount(payment.amount)} ${asset} from ` +
-    `${payment.from.slice(0, 4)}…${payment.from.slice(-4)} at ` +
-    new Date(payment.at).toLocaleTimeString();
+    `${payment.from.slice(0, 4)}…${payment.from.slice(-4)} at `;
+  const time = document.createElement('time');
+  time.dateTime = payment.at;
+  time.textContent = formatWhen(payment.at);
+  item.append(time);
   if (payment.trusted && payment.id) {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -53,6 +57,14 @@ function stop() {
   resetListening();
   $('status').textContent = 'Stopped';
 }
+
+// Rows added before midnight need the date once the day changes.
+setInterval(() => {
+  for (const time of document.querySelectorAll('#payments time')) {
+    const text = formatWhen(time.dateTime);
+    if (time.textContent !== text) time.textContent = text;
+  }
+}, 60_000);
 
 // Clear a pasted secret key straight away, without waiting for Start.
 $('account').addEventListener('input', () => clearSecretKey($('account'), $('status')));
