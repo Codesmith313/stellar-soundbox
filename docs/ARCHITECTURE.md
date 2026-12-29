@@ -17,7 +17,7 @@ flowchart TD
 |---|---|
 | `index.html` | Page, form and styles |
 | `src/app.js` | Form handling, live stream, payment list and speech |
-| `src/stellar.js` | Address check, exact amounts, reading payment records |
+| `src/stellar.js` | Address check, exact amounts, reading payment records, explorer links |
 | `src/address.js` | Explains address mistakes and clears pasted secret keys |
 | `src/memo.js` | Fetches the memo from a payment's transaction |
 | `src/announce.js` | Spoken phrases for each language |
